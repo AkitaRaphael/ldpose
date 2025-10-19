@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Path Verification</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1 {
+            color: #333;
+        }
+        .status {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .image-item {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .image-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+        .image-item .name {
+            padding: 10px;
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+            word-break: break-all;
+        }
+        .loading {
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #3498db;
+        }
+        .loaded {
+            border: 2px solid #27ae60;
+        }
+        .failed {
+            border: 2px solid #e74c3c;
+            background: #fee;
+        }
+    </style>
+</head>
+<body>
+    <h1>🖼️ Image Loading Verification</h1>
+    <div id="status"></div>
+    <div id="imageGrid" class="image-grid"></div>
+
+    <script>
+        const imagePaths = [
+            'images/Amputation_0148.jpg',
+            'images/Amputation_0161.jpg',
+            'images/Amputation_0165.jpg',
+            'images/Amputation_0169.jpg',
+            'images/Amputation_0170.jpg',
+            'images/Amputation_0217.jpg',
+            'images/Amputation_0230.jpg',
+            'images/Amputee_0008.jpg',
+            'images/Amputee_0015.jpg',
+            'images/Amputee_0055.jpg',
+            'images/ParaAthelet37.jpg',
+            'images/ParaAthelet42.jpg',
+            'images/ParaAthelet47.jpg',
+            'images/ParaAthelet50.jpg',
+            'images/para athlete_0012.jpg',
+            'images/para athlete_0039.jpg',
+            'images/para athlete_0107.jpg',
+            'images/paralympic swimmer_0051.jpg',
+            'images/paralympic swimmer_0060.jpg',
+            'images/paralympic swimmer_0066.jpg',
+            'images/paralympic swimmer_0067.jpg',
+            'images/video_26_frame_005960.jpg',
+            'images/video_26_frame_006850.jpg',
+            'images/video_27_frame_008650.jpg'
+        ];
+
+        let loaded = 0;
+        let failed = 0;
+        const total = imagePaths.length;
+
+        const statusDiv = document.getElementById('status');
+        const gridDiv = document.getElementById('imageGrid');
+
+        imagePaths.forEach((path, index) => {
+            const item = document.createElement('div');
+            item.className = 'image-item loading';
+            
+            const img = document.createElement('img');
+            img.src = path;
+            img.alt = `Image ${index + 1}`;
+            
+            const name = document.createElement('div');
+            name.className = 'name';
+            name.textContent = path.split('/').pop();
+            
+            img.onload = function() {
+                loaded++;
+                item.classList.remove('loading');
+                item.classList.add('loaded');
+                updateStatus();
+            };
+            
+            img.onerror = function() {
+                failed++;
+                item.classList.remove('loading');
+                item.classList.add('failed');
+                this.alt = '❌ Failed to load';
+                this.style.height = '150px';
+                this.style.display = 'flex';
+                this.style.alignItems = 'center';
+                this.style.justifyContent = 'center';
+                updateStatus();
+            };
+            
+            item.appendChild(img);
+            item.appendChild(name);
+            gridDiv.appendChild(item);
+        });
+
+        function updateStatus() {
+            const processed = loaded + failed;
+            if (processed === total) {
+                if (failed === 0) {
+                    statusDiv.className = 'status success';
+                    statusDiv.innerHTML = `✅ Success! All ${total} images loaded correctly.`;
+                } else {
+                    statusDiv.className = 'status error';
+                    statusDiv.innerHTML = `⚠️ ${loaded} images loaded, ${failed} failed to load.`;
+                }
+            } else {
+                statusDiv.className = 'status';
+                statusDiv.innerHTML = `Loading... ${processed}/${total} images processed`;
+            }
+        }
+
+        updateStatus();
+    </script>
+</body>
+</html>
